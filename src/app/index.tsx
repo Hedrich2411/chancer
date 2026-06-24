@@ -1,50 +1,213 @@
-import { Button, Card, Typography, useThemeColor } from "heroui-native";
+import { type Href, useRouter } from "expo-router";
+import { LinearGradient } from "expo-linear-gradient";
+import {
+  ChevronRight,
+  Club,
+  Coins,
+  Dice5,
+  Dices,
+  Disc3,
+  Hourglass,
+  Settings,
+  Smartphone,
+  Sparkles,
+  UserRound,
+  Users,
+  type LucideIcon,
+} from "lucide-react-native";
 import type { JSX } from "react";
-import { View } from "react-native";
-import Svg, { Path } from "react-native-svg";
+import { Pressable, ScrollView, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-function HeroUILogo({ tintColor }: { tintColor: string }): JSX.Element {
+import { CircleButton, Glow } from "@/components/ui";
+import { c, font, radius } from "@/lib/theme";
+
+function MenuCard({
+  colors,
+  shadowColor,
+  Visual,
+  title,
+  subtitle,
+  HintIcon,
+  hint,
+  onPress,
+}: {
+  colors: [string, string];
+  shadowColor: string;
+  Visual: LucideIcon;
+  title: string;
+  subtitle: string;
+  HintIcon: LucideIcon;
+  hint: string;
+  onPress: () => void;
+}): JSX.Element {
   return (
-    <Svg width={90} height={30} viewBox="0 0 140 44" fill="none">
-      <Path
-        d="M0.677734 11.3847V24.0405C0.677734 24.6387 0.985209 25.1946 1.49107 25.5109L10.1195 30.9067C11.2693 31.6257 12.7586 30.796 12.7586 29.4363V18.7981C12.7586 18.186 13.0803 17.6194 13.605 17.3074L18.8683 14.1785V41.4437C18.8683 42.7988 20.3486 43.6293 21.4988 42.9195L30.4044 37.4229C30.9152 37.1076 31.2264 36.549 31.2264 35.9471V9.76484C31.2264 8.41634 29.759 7.58483 28.6085 8.28139L18.8683 14.1785V2.55643C18.8683 1.21158 17.408 0.379537 16.2574 1.06878L1.51927 9.89703C0.997365 10.2097 0.677734 10.7747 0.677734 11.3847Z"
-        fill={tintColor}
-      />
-      <Path
-        d="M63.8763 24.0707C63.8763 20.4817 62.4078 18.8253 59.4709 18.8253C56.1076 18.8253 53.7391 21.0799 53.7391 26.1412V37.7363H47.6756V5.52769H53.7391V17.3069C55.2075 14.9142 57.6234 13.7179 60.9394 13.7179C66.5764 13.7179 69.8924 17.1688 69.8924 22.9664V37.7363H63.8763V24.0707Z"
-        fill={tintColor}
-      />
-      <Path
-        d="M84.8996 38.4725C77.3677 38.4725 72.5832 33.5952 72.5832 26.0952C72.5832 18.6872 77.3203 13.7179 84.8996 13.7179C93.0947 13.7179 97.5475 19.5154 96.3158 27.6596H78.6467C78.9783 31.5247 81.252 33.7333 84.8996 33.7333C87.8839 33.7333 89.684 32.2149 90.1577 30.6964H96.1737C95.2263 35.2057 91.0577 38.4725 84.8996 38.4725ZM78.7888 23.6566H90.4419C90.3945 20.4817 88.3102 18.3191 84.7574 18.3191C81.5836 18.3191 79.3572 20.1596 78.7888 23.6566Z"
-        fill={tintColor}
-      />
-      <Path
-        d="M99.6225 20.3437C99.6225 16.5246 101.754 14.4541 105.828 14.4541H113.597V19.4234H105.686V37.7363H99.6225V20.3437Z"
-        fill={tintColor}
-      />
-      <Path
-        d="M126.863 38.4725C119.189 38.4725 114.31 33.5492 114.31 26.0952C114.31 18.6412 119.189 13.7179 126.863 13.7179C134.442 13.7179 139.322 18.6412 139.322 26.0952C139.322 33.5492 134.442 38.4725 126.863 38.4725ZM126.863 33.4572C130.653 33.4572 133.163 30.5584 133.163 26.0952C133.163 21.632 130.653 18.6872 126.863 18.6872C123.026 18.6872 120.515 21.632 120.515 26.0952C120.515 30.5584 123.026 33.4572 126.863 33.4572Z"
-        fill={tintColor}
-      />
-    </Svg>
+    <Pressable onPress={onPress}>
+      <LinearGradient
+        colors={colors}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0.7 }}
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 16,
+          borderRadius: radius.md,
+          padding: 18,
+          shadowColor,
+          shadowOffset: { width: 0, height: 14 },
+          shadowOpacity: 0.45,
+          shadowRadius: 24,
+          elevation: 10,
+        }}
+      >
+        <View className="h-[88px] w-[88px] items-center justify-center rounded-[22px] bg-white/15">
+          <Visual size={44} color="#FFFFFF" />
+        </View>
+        <View className="flex-1 gap-1.5">
+          <Text className="text-white" style={{ fontFamily: font.displayBold, fontSize: 23 }}>
+            {title}
+          </Text>
+          <Text className="text-white/80" style={{ fontFamily: font.body, fontSize: 13, lineHeight: 17 }}>
+            {subtitle}
+          </Text>
+          <View
+            className="flex-row items-center gap-1.5 self-start rounded-full bg-white/15"
+            style={{ paddingVertical: 5, paddingLeft: 9, paddingRight: 10 }}
+          >
+            <HintIcon size={13} color="#FFFFFF" />
+            <Text className="text-white" style={{ fontFamily: font.bodySemibold, fontSize: 11 }}>
+              {hint}
+            </Text>
+          </View>
+        </View>
+        <View className="h-[38px] w-[38px] items-center justify-center rounded-full bg-white/20">
+          <ChevronRight size={20} color="#FFFFFF" />
+        </View>
+      </LinearGradient>
+    </Pressable>
   );
 }
 
-export default function HomeScreen(): JSX.Element {
-  const themeColorForeground = useThemeColor("foreground");
+const MORE: { Icon: LucideIcon; color: string; label: string }[] = [
+  { Icon: Coins, color: c.gold, label: "Monedas" },
+  { Icon: Club, color: c.teal, label: "Cartas" },
+  { Icon: UserRound, color: c.coral, label: "Nombres" },
+];
+
+export default function MenuScreen(): JSX.Element {
+  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const go = (path: Href) => () => router.navigate(path);
 
   return (
-    <View className="flex-1 bg-background justify-center px-6">
-      <Card className="items-center gap-8">
-        <HeroUILogo tintColor={themeColorForeground} />
-        <Typography.Paragraph className="text-center">
-          A modern starter for React Native, preconfigured with HeroUI Native, Uniwind, and Expo
-          Router. Edit{" "}
-          <Typography.Paragraph className="font-semibold">app/index.tsx</Typography.Paragraph> and
-          watch it reload.
-        </Typography.Paragraph>
-        <Button className="w-full">Get started</Button>
-      </Card>
+    <View className="flex-1 bg-sorteo-bg">
+      <Glow color={c.coral} size={360} left={-90} top={-70} opacity={0.28} />
+      <Glow color={c.primary} size={340} left={170} top={300} opacity={0.26} />
+
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{ paddingTop: insets.top + 6, paddingHorizontal: 20, paddingBottom: 16, gap: 26 }}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Brand row */}
+        <View className="flex-row items-center justify-between">
+          <View className="flex-row items-center gap-3">
+            <LinearGradient
+              colors={[c.gold, c.coral]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{ width: 42, height: 42, borderRadius: 13, alignItems: "center", justifyContent: "center" }}
+            >
+              <Sparkles size={22} color="#1A0B22" />
+            </LinearGradient>
+            <View>
+              <Text className="text-sorteo-text" style={{ fontFamily: font.displayBold, fontSize: 20 }}>
+                Sortéalo
+              </Text>
+              <Text className="text-sorteo-text-dim" style={{ fontFamily: font.body, fontSize: 11 }}>
+                Sorteos al azar
+              </Text>
+            </View>
+          </View>
+          <CircleButton Icon={Settings} color={c.textMuted} />
+        </View>
+
+        {/* Hero */}
+        <View className="gap-2">
+          <View
+            className="flex-row items-center gap-1.5 self-start rounded-full border border-sorteo-border bg-sorteo-surface2/30"
+            style={{ paddingVertical: 6, paddingLeft: 10, paddingRight: 12 }}
+          >
+            <Dice5 size={14} color={c.gold} />
+            <Text className="text-sorteo-text-muted" style={{ fontFamily: font.bodySemibold, fontSize: 12 }}>
+              El resultado lo decide la suerte
+            </Text>
+          </View>
+          <Text className="text-sorteo-text" style={{ fontFamily: font.displayBold, fontSize: 30, lineHeight: 34 }}>
+            ¿Qué vamos a{"\n"}sortear hoy?
+          </Text>
+        </View>
+
+        {/* Cards */}
+        <View className="gap-3.5">
+          <MenuCard
+            colors={[c.coral, c.pink]}
+            shadowColor={c.coral}
+            Visual={Dices}
+            title="Dados"
+            subtitle="Lanza uno o varios dados"
+            HintIcon={Smartphone}
+            hint="Agita o toca"
+            onPress={go("/dice")}
+          />
+          <MenuCard
+            colors={[c.teal, c.primary]}
+            shadowColor={c.teal}
+            Visual={Disc3}
+            title="Ruleta"
+            subtitle="Gira y cae en el ganador"
+            HintIcon={Users}
+            hint="Participantes"
+            onPress={go("/wheel")}
+          />
+        </View>
+
+        {/* Más sorteos */}
+        <View className="gap-3">
+          <View className="flex-row items-center justify-between px-0.5">
+            <Text className="text-sorteo-text" style={{ fontFamily: font.displayBold, fontSize: 17 }}>
+              Más sorteos
+            </Text>
+            <View
+              className="flex-row items-center gap-1 rounded-full border border-sorteo-border bg-sorteo-surface2/40"
+              style={{ paddingVertical: 4, paddingLeft: 8, paddingRight: 10 }}
+            >
+              <Hourglass size={12} color={c.gold} />
+              <Text className="text-sorteo-text-muted" style={{ fontFamily: font.bodySemibold, fontSize: 11 }}>
+                Pronto
+              </Text>
+            </View>
+          </View>
+          <View className="flex-row gap-3">
+            {MORE.map(({ Icon, color, label }) => (
+              <View
+                key={label}
+                className="flex-1 gap-2.5 rounded-[18px] border border-sorteo-border bg-sorteo-surface p-3.5"
+              >
+                <View className="h-[38px] w-[38px] items-center justify-center rounded-xl bg-sorteo-surface2">
+                  <Icon size={19} color={color} />
+                </View>
+                <Text className="text-sorteo-text" style={{ fontFamily: font.bodySemibold, fontSize: 13 }}>
+                  {label}
+                </Text>
+                <Text className="text-sorteo-text-dim" style={{ fontFamily: font.body, fontSize: 11 }}>
+                  Pronto
+                </Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      </ScrollView>
     </View>
   );
 }

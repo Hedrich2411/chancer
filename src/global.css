@@ -6,3 +6,23 @@
 /* End-user path: heroui-native lives in the project's node_modules, one
    level up from this src/global.css file. */
 @source '../node_modules/heroui-native/lib';
+
+/* Paleta del diseño (sorteos.pen) → utilidades Uniwind: bg-sorteo-*, text-sorteo-*, border-sorteo-*.
+   Mantener en sync con src/lib/theme.ts (el JS lo necesitan gradientes y SVG). */
+@theme {
+  --color-sorteo-bg: #0e0b1e;
+  --color-sorteo-bg2: #161232;
+  --color-sorteo-surface: #1c1740;
+  --color-sorteo-surface2: #262052;
+  --color-sorteo-border: #332c63;
+  --color-sorteo-primary: #7c6cff;
+  --color-sorteo-primary-deep: #5a47e6;
+  --color-sorteo-gold: #ffcb57;
+  --color-sorteo-gold-deep: #f2a33c;
+  --color-sorteo-coral: #ff6b7a;
+  --color-sorteo-pink: #f65dd9;
+  --color-sorteo-teal: #2fe0c6;
+  --color-sorteo-text: #f6f4ff;
+  --color-sorteo-text-dim: #6e6896;
+  --color-sorteo-text-muted: #a39ec9;
+}

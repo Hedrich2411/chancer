@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "heroui-pro": {
+      "type": "http",
+      "url": "https://mcp.heroui.pro/mcp",
+      "headers": {
+        "x-heroui-personal-token": "a3c91b5c-4777-4f9e-89b3-f35ccbb85b61"
+      }
+    }
+  }
+}
