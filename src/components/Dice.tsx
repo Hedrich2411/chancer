@@ -55,6 +55,10 @@ const PIPS: Record<number, [number, number][]> = {
   ],
 };
 
+// Tope del salto. Fija la altura del recuadro del dado (no depende de la intensidad)
+// para que no haya saltos de layout, y deja justo ese hueco arriba para botar sin recortarse.
+const HOP_MAX = 28;
+
 type Props = {
   state: RollState;
   face: number;
@@ -64,14 +68,16 @@ type Props = {
 };
 
 export function Dice({ state, face, intensity, size = 104, tilt = 0 }: Props) {
-  const [displayFace, setDisplayFace] = useState(face);
+  // Cara que parpadea solo mientras rueda; asentado/idle muestra la cara real (derivada).
+  const [flickerFace, setFlickerFace] = useState(face);
+  const displayFace = state === "rolling" ? flickerFace : face;
 
   const translateY = useSharedValue(0);
   const rotation = useSharedValue(0);
   const scaleX = useSharedValue(1);
   const scaleY = useSharedValue(1);
 
-  const hop = 38 + intensity * 42;
+  const hop = 14 + intensity * 14; // 14..28: bote suave, sin volar muy alto
   const pip = size * 0.16;
   const corner = size * 0.24;
 
@@ -80,15 +86,15 @@ export function Dice({ state, face, intensity, size = 104, tilt = 0 }: Props) {
       translateY.value = withRepeat(
         withSequence(
           withTiming(-hop, { duration: 180, easing: Easing.out(Easing.quad) }),
-          withTiming(0, { duration: 180, easing: Easing.in(Easing.quad) }),
+          withTiming(0, { duration: 180, easing: Easing.in(Easing.quad) })
         ),
         -1,
-        false,
+        false
       );
       rotation.value = withRepeat(
         withSequence(withTiming(-14, { duration: 120 }), withTiming(14, { duration: 120 })),
         -1,
-        true,
+        true
       );
     } else if (state === "settled") {
       cancelAnimation(translateY);
@@ -106,16 +112,14 @@ export function Dice({ state, face, intensity, size = 104, tilt = 0 }: Props) {
     }
   }, [state, hop, rotation, scaleX, scaleY, translateY]);
 
-  // Flicker de caras mientras rueda; al asentar, la cara real (decidida por la lógica).
+  // Flicker de caras mientras rueda; al asentar, `displayFace` cae a la cara real
+  // (decidida por la lógica) sin un setState de reseteo.
   useEffect(() => {
-    if (state !== "rolling") {
-      setDisplayFace(face);
-      return;
-    }
+    if (state !== "rolling") return;
     // ponytail: un intervalo JS basta para el flicker, no hace falta worklet
-    const id = setInterval(() => setDisplayFace(1 + Math.floor(Math.random() * 6)), 70);
+    const id = setInterval(() => setFlickerFace(1 + Math.floor(Math.random() * 6)), 70);
     return () => clearInterval(id);
-  }, [state, face]);
+  }, [state]);
 
   const dieStyle = useAnimatedStyle(() => ({
     transform: [
@@ -133,7 +137,7 @@ export function Dice({ state, face, intensity, size = 104, tilt = 0 }: Props) {
   }));
 
   return (
-    <View style={{ alignItems: "center", height: size + hop + 28 }}>
+    <View style={{ alignItems: "center", justifyContent: "flex-end", height: size + HOP_MAX + 28 }}>
       <Animated.View
         style={[
           {

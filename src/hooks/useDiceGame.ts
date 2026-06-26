@@ -17,6 +17,7 @@ const ROLL_MAX_EXTRA_MS = 700; // extra de rodar a intensidad máxima
 const TAP_INTENSITY = 0.55; // energía visual cuando se lanza con el botón
 
 export type RollState = "idle" | "charging" | "rolling" | "settled";
+export type RollEntry = { id: number; faces: number[]; total: number };
 
 const magnitude = (x: number, y: number, z: number) => Math.sqrt(x * x + y * y + z * z);
 const rollFaces = (count: number) => Array.from({ length: count }, () => rollDie());
@@ -28,15 +29,22 @@ export function useDiceGame(initialCount = 2) {
   const [state, setState] = useState<RollState>("idle");
   const [faces, setFaces] = useState<number[]>(() => rollFaces(initialCount));
   const [intensity, setIntensity] = useState(0); // 0..1, energía visual (no decide el número)
+  const [history, setHistory] = useState<RollEntry[]>([]);
 
   const focused = useIsFocused();
   const stateRef = useRef<RollState>("idle");
   const countRef = useRef(initialCount);
   const energyRef = useRef(0);
   const lastPulseRef = useRef(0);
+  const nextId = useRef(0);
   const rollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  stateRef.current = state;
-  countRef.current = count;
+
+  // Espejo de state/count en refs para las callbacks async del sensor (que no
+  // ven el valor capturado del render). Se sincroniza tras el commit, no en render.
+  useEffect(() => {
+    stateRef.current = state;
+    countRef.current = count;
+  });
 
   // energía del agite → energía visual; rollFaces() → números finales (decididos primero).
   const triggerRoll = useCallback((visualIntensity: number) => {
@@ -45,14 +53,22 @@ export function useDiceGame(initialCount = 2) {
     energyRef.current = 0;
 
     const i = Math.max(0.2, Math.min(1, visualIntensity));
+    const newFaces = rollFaces(countRef.current);
     setIntensity(i);
-    setFaces(rollFaces(countRef.current));
+    setFaces(newFaces);
     setState("rolling");
 
     const duration = ROLL_BASE_MS + ROLL_MAX_EXTRA_MS * i;
     rollTimer.current = setTimeout(() => {
       setState("settled");
       settleConfirm();
+      // Registrar en el historial al asentar (cuando la cara real ya es definitiva).
+      const entry: RollEntry = {
+        id: nextId.current++,
+        faces: newFaces,
+        total: newFaces.reduce((a, b) => a + b, 0),
+      };
+      setHistory((h) => [entry, ...h].slice(0, 50));
     }, duration);
   }, []);
 
@@ -100,6 +116,8 @@ export function useDiceGame(initialCount = 2) {
     };
   }, [focused, triggerRoll]);
 
+  const clearHistory = useCallback(() => setHistory([]), []);
+
   const total = faces.reduce((a, b) => a + b, 0);
-  return { state, faces, total, intensity, count, setDiceCount, tapRoll };
+  return { state, faces, total, intensity, count, setDiceCount, tapRoll, history, clearHistory };
 }

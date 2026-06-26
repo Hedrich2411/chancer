@@ -28,7 +28,13 @@
           "backgroundColor": "#ffffff"
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "react-native-share",
+        {
+          "enableBase64ShareAndroid": true
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

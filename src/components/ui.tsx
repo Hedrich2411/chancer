@@ -1,7 +1,10 @@
+import { LinearGradient } from "expo-linear-gradient";
 import type { LucideIcon } from "lucide-react-native";
 import type { JSX } from "react";
-import { Pressable } from "react-native";
+import { Pressable, type StyleProp, Text, View, type ViewStyle } from "react-native";
 import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
+
+import { c, font } from "@/lib/theme";
 
 // Glow suave (gradiente radial), sin librería de blur. SVG → se queda como código.
 export function Glow({
@@ -18,7 +21,12 @@ export function Glow({
   opacity?: number;
 }): JSX.Element {
   return (
-    <Svg width={size} height={size} style={{ position: "absolute", left, top }} pointerEvents="none">
+    <Svg
+      width={size}
+      height={size}
+      style={{ position: "absolute", left, top }}
+      pointerEvents="none"
+    >
       <Defs>
         <RadialGradient id="g" cx="50%" cy="50%" r="50%">
           <Stop offset="0" stopColor={color} stopOpacity={opacity} />
@@ -49,6 +57,99 @@ export function CircleButton({
       style={{ width: size, height: size }}
     >
       <Icon size={size * 0.48} color={color} />
+    </Pressable>
+  );
+}
+
+// Botón píldora con el estilo del proyecto. `primary`/`gold` son gradientes,
+// `secondary` es superficie con borde y `ghost` es transparente. Reemplaza a los
+// botones de HeroUI para que respeten la paleta sorteo.
+const PILL_GRADIENT: Record<"primary" | "gold", readonly [string, string]> = {
+  primary: [c.primary, c.pink],
+  gold: ["#FFE08A", c.goldDeep],
+};
+
+export function PillButton({
+  label,
+  onPress,
+  Icon,
+  variant = "primary",
+  danger = false,
+  disabled = false,
+  style,
+}: {
+  label: string;
+  onPress?: () => void;
+  Icon?: LucideIcon;
+  variant?: "primary" | "gold" | "secondary" | "ghost";
+  danger?: boolean;
+  disabled?: boolean;
+  style?: StyleProp<ViewStyle>;
+}): JSX.Element {
+  const textColor =
+    variant === "primary"
+      ? "#FFFFFF"
+      : variant === "gold"
+        ? "#3A2A0E"
+        : danger
+          ? c.coral
+          : variant === "ghost"
+            ? c.primary
+            : c.text;
+
+  const base = {
+    height: 52,
+    borderRadius: 999,
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    justifyContent: "center" as const,
+    gap: 8,
+    paddingHorizontal: 18,
+  };
+
+  const content = (
+    <>
+      {Icon ? <Icon size={18} color={textColor} /> : null}
+      <Text style={{ fontFamily: font.displayBold, fontSize: 16, color: textColor }}>{label}</Text>
+    </>
+  );
+
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      style={[{ opacity: disabled ? 0.5 : 1 }, style]}
+    >
+      {variant === "primary" || variant === "gold" ? (
+        <LinearGradient
+          colors={PILL_GRADIENT[variant]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0.6 }}
+          style={[
+            base,
+            {
+              shadowColor: variant === "gold" ? c.gold : c.primary,
+              shadowOpacity: 0.4,
+              shadowRadius: 16,
+              shadowOffset: { width: 0, height: 8 },
+              elevation: 8,
+            },
+          ]}
+        >
+          {content}
+        </LinearGradient>
+      ) : (
+        <View
+          style={[
+            base,
+            variant === "secondary"
+              ? { backgroundColor: c.surface2, borderWidth: 1, borderColor: c.border }
+              : { backgroundColor: "transparent" },
+          ]}
+        >
+          {content}
+        </View>
+      )}
     </Pressable>
   );
 }

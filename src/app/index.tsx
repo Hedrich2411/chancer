@@ -17,7 +17,7 @@ import {
 } from "lucide-react-native";
 import type { JSX } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { CircleButton, Glow } from "@/components/ui";
 import { c, font, radius } from "@/lib/theme";
@@ -67,7 +67,10 @@ function MenuCard({
           <Text className="text-white" style={{ fontFamily: font.displayBold, fontSize: 23 }}>
             {title}
           </Text>
-          <Text className="text-white/80" style={{ fontFamily: font.body, fontSize: 13, lineHeight: 17 }}>
+          <Text
+            className="text-white/80"
+            style={{ fontFamily: font.body, fontSize: 13, lineHeight: 17 }}
+          >
             {subtitle}
           </Text>
           <View
@@ -88,25 +91,24 @@ function MenuCard({
   );
 }
 
-const MORE: { Icon: LucideIcon; color: string; label: string }[] = [
-  { Icon: Coins, color: c.gold, label: "Monedas" },
-  { Icon: Club, color: c.teal, label: "Cartas" },
+const MORE: { Icon: LucideIcon; color: string; label: string; href?: Href }[] = [
+  { Icon: Coins, color: c.gold, label: "Monedas", href: "/coin" },
+  { Icon: Club, color: c.teal, label: "Cartas", href: "/cards" },
   { Icon: UserRound, color: c.coral, label: "Nombres" },
 ];
 
 export default function MenuScreen(): JSX.Element {
-  const insets = useSafeAreaInsets();
   const router = useRouter();
   const go = (path: Href) => () => router.navigate(path);
 
   return (
-    <View className="flex-1 bg-sorteo-bg">
+    <SafeAreaView edges={["top", "bottom"]} style={{ flex: 1, backgroundColor: c.bg }}>
       <Glow color={c.coral} size={360} left={-90} top={-70} opacity={0.28} />
       <Glow color={c.primary} size={340} left={170} top={300} opacity={0.26} />
 
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingTop: insets.top + 6, paddingHorizontal: 20, paddingBottom: 16, gap: 26 }}
+        contentContainerStyle={{ paddingTop: 6, paddingHorizontal: 20, paddingBottom: 16, gap: 26 }}
         showsVerticalScrollIndicator={false}
       >
         {/* Brand row */}
@@ -116,20 +118,32 @@ export default function MenuScreen(): JSX.Element {
               colors={[c.gold, c.coral]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
-              style={{ width: 42, height: 42, borderRadius: 13, alignItems: "center", justifyContent: "center" }}
+              style={{
+                width: 42,
+                height: 42,
+                borderRadius: 13,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
             >
               <Sparkles size={22} color="#1A0B22" />
             </LinearGradient>
             <View>
-              <Text className="text-sorteo-text" style={{ fontFamily: font.displayBold, fontSize: 20 }}>
+              <Text
+                className="text-sorteo-text"
+                style={{ fontFamily: font.displayBold, fontSize: 20 }}
+              >
                 Sortéalo
               </Text>
-              <Text className="text-sorteo-text-dim" style={{ fontFamily: font.body, fontSize: 11 }}>
+              <Text
+                className="text-sorteo-text-dim"
+                style={{ fontFamily: font.body, fontSize: 11 }}
+              >
                 Sorteos al azar
               </Text>
             </View>
           </View>
-          <CircleButton Icon={Settings} color={c.textMuted} />
+          <CircleButton Icon={Settings} color={c.textMuted} onPress={go("/settings")} />
         </View>
 
         {/* Hero */}
@@ -139,11 +153,17 @@ export default function MenuScreen(): JSX.Element {
             style={{ paddingVertical: 6, paddingLeft: 10, paddingRight: 12 }}
           >
             <Dice5 size={14} color={c.gold} />
-            <Text className="text-sorteo-text-muted" style={{ fontFamily: font.bodySemibold, fontSize: 12 }}>
+            <Text
+              className="text-sorteo-text-muted"
+              style={{ fontFamily: font.bodySemibold, fontSize: 12 }}
+            >
               El resultado lo decide la suerte
             </Text>
           </View>
-          <Text className="text-sorteo-text" style={{ fontFamily: font.displayBold, fontSize: 30, lineHeight: 34 }}>
+          <Text
+            className="text-sorteo-text"
+            style={{ fontFamily: font.displayBold, fontSize: 30, lineHeight: 34 }}
+          >
             ¿Qué vamos a{"\n"}sortear hoy?
           </Text>
         </View>
@@ -175,7 +195,10 @@ export default function MenuScreen(): JSX.Element {
         {/* Más sorteos */}
         <View className="gap-3">
           <View className="flex-row items-center justify-between px-0.5">
-            <Text className="text-sorteo-text" style={{ fontFamily: font.displayBold, fontSize: 17 }}>
+            <Text
+              className="text-sorteo-text"
+              style={{ fontFamily: font.displayBold, fontSize: 17 }}
+            >
               Más sorteos
             </Text>
             <View
@@ -183,31 +206,48 @@ export default function MenuScreen(): JSX.Element {
               style={{ paddingVertical: 4, paddingLeft: 8, paddingRight: 10 }}
             >
               <Hourglass size={12} color={c.gold} />
-              <Text className="text-sorteo-text-muted" style={{ fontFamily: font.bodySemibold, fontSize: 11 }}>
+              <Text
+                className="text-sorteo-text-muted"
+                style={{ fontFamily: font.bodySemibold, fontSize: 11 }}
+              >
                 Pronto
               </Text>
             </View>
           </View>
           <View className="flex-row gap-3">
-            {MORE.map(({ Icon, color, label }) => (
-              <View
-                key={label}
-                className="flex-1 gap-2.5 rounded-[18px] border border-sorteo-border bg-sorteo-surface p-3.5"
-              >
-                <View className="h-[38px] w-[38px] items-center justify-center rounded-xl bg-sorteo-surface2">
-                  <Icon size={19} color={color} />
+            {MORE.map(({ Icon, color, label, href }) => {
+              const card = (
+                <View className="gap-2.5 rounded-[18px] border border-sorteo-border bg-sorteo-surface p-3.5">
+                  <View className="h-[38px] w-[38px] items-center justify-center rounded-xl bg-sorteo-surface2">
+                    <Icon size={19} color={color} />
+                  </View>
+                  <Text
+                    className="text-sorteo-text"
+                    style={{ fontFamily: font.bodySemibold, fontSize: 13 }}
+                  >
+                    {label}
+                  </Text>
+                  <Text
+                    className={href ? "text-sorteo-primary" : "text-sorteo-text-dim"}
+                    style={{ fontFamily: href ? font.bodySemibold : font.body, fontSize: 11 }}
+                  >
+                    {href ? "Jugar" : "Pronto"}
+                  </Text>
                 </View>
-                <Text className="text-sorteo-text" style={{ fontFamily: font.bodySemibold, fontSize: 13 }}>
-                  {label}
-                </Text>
-                <Text className="text-sorteo-text-dim" style={{ fontFamily: font.body, fontSize: 11 }}>
-                  Pronto
-                </Text>
-              </View>
-            ))}
+              );
+              return href ? (
+                <Pressable key={label} className="flex-1" onPress={go(href)}>
+                  {card}
+                </Pressable>
+              ) : (
+                <View key={label} className="flex-1">
+                  {card}
+                </View>
+              );
+            })}
           </View>
         </View>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }
