@@ -1,6 +1,13 @@
 import { Club, Diamond, Heart, type LucideIcon, Spade } from "lucide-react-native";
-import type { JSX } from "react";
+import { type JSX, useEffect } from "react";
 import { Text, View } from "react-native";
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from "react-native-reanimated";
 
 import { type Card, isRed, rankLabel, type Suit } from "@/lib/cards";
 import { c, font } from "@/lib/theme";
@@ -76,21 +83,46 @@ export function PlayingCard({
   );
 }
 
-// Reverso (carta del mazo): superficie morada con emblema de picas dorado.
+// Reverso (carta del mazo): superficie morada con patrón de puntos dorados + emblema.
 export function CardBack({ size = 138 }: { size?: number }): JSX.Element {
+  const h = size * 1.43;
+  const gap = size * 0.17;
+  const dotR = size * 0.018;
+  const cols = Math.max(1, Math.round(size / gap) + 1);
+  const rows = Math.max(1, Math.round(h / gap) + 1);
+  const offX = (size - (cols - 1) * gap) / 2;
+  const offY = (h - (rows - 1) * gap) / 2;
+
   return (
     <View
       style={{
         width: size,
-        height: size * 1.43,
+        height: h,
         borderRadius: 14,
         backgroundColor: c.surface2,
         borderWidth: 1,
         borderColor: "#FFCB573D",
+        overflow: "hidden",
         alignItems: "center",
         justifyContent: "center",
       }}
     >
+      {Array.from({ length: rows }).map((_, r) =>
+        Array.from({ length: cols }).map((_, col) => (
+          <View
+            key={`${r}-${col}`}
+            style={{
+              position: "absolute",
+              left: offX + col * gap - dotR,
+              top: offY + r * gap - dotR,
+              width: dotR * 2,
+              height: dotR * 2,
+              borderRadius: dotR,
+              backgroundColor: "#FFCB5733",
+            }}
+          />
+        ))
+      )}
       <View
         style={{
           width: size * 0.34,
@@ -132,6 +164,43 @@ export function MiniCard({ card }: { card: Card }): JSX.Element {
         <Icon size={8} color={color} fill={color} />
       </View>
       <Icon size={20} color={color} fill={color} />
+    </View>
+  );
+}
+
+// Carta que se voltea (flip 3D de reverso → cara) al montarse. `delay` escalona varias.
+export function FlipCard({
+  card,
+  size = 138,
+  highlight = false,
+  delay = 0,
+}: {
+  card: Card;
+  size?: number;
+  highlight?: boolean;
+  delay?: number;
+}): JSX.Element {
+  const flip = useSharedValue(0);
+  useEffect(() => {
+    flip.value = withDelay(delay, withTiming(180, { duration: 520, easing: Easing.out(Easing.cubic) }));
+  }, [flip, delay]);
+
+  // backfaceVisibility oculta cada lado cuando mira hacia atrás → no se ven a la vez.
+  const backStyle = useAnimatedStyle(() => ({
+    transform: [{ perspective: 900 }, { rotateY: `${flip.value}deg` }],
+  }));
+  const frontStyle = useAnimatedStyle(() => ({
+    transform: [{ perspective: 900 }, { rotateY: `${flip.value + 180}deg` }],
+  }));
+
+  return (
+    <View style={{ width: size, height: size * 1.43 }}>
+      <Animated.View style={[{ position: "absolute", backfaceVisibility: "hidden" }, backStyle]}>
+        <CardBack size={size} />
+      </Animated.View>
+      <Animated.View style={[{ position: "absolute", backfaceVisibility: "hidden" }, frontStyle]}>
+        <PlayingCard card={card} size={size} highlight={highlight} />
+      </Animated.View>
     </View>
   );
 }

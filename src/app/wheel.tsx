@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
-import { ChevronLeft, Hand, Pencil, RotateCw, Settings, Users } from "lucide-react-native";
+import { Chip } from "heroui-native";
+import { ChevronLeft, Hand, Pencil, RotateCw, Users } from "lucide-react-native";
 import { type JSX, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -60,7 +61,8 @@ export default function WheelScreen(): JSX.Element {
           <Text className="text-sorteo-text" style={{ fontFamily: font.displayBold, fontSize: 22 }}>
             Ruleta
           </Text>
-          <CircleButton Icon={Settings} color={c.text} size={44} />
+          {/* Spacer para centrar el título frente al botón de atrás */}
+          <View style={{ width: 44 }} />
         </View>
 
         {/* Wheel stage */}
@@ -122,11 +124,7 @@ export default function WheelScreen(): JSX.Element {
           {participants.length > 0 ? (
             <View className="flex-row flex-wrap gap-2">
               {participants.map((name, i) => (
-                <View
-                  key={name}
-                  className="flex-row items-center gap-1.5 rounded-full border border-sorteo-border bg-sorteo-surface2"
-                  style={{ paddingVertical: 7, paddingLeft: 9, paddingRight: 12 }}
-                >
+                <Chip key={name} variant="secondary">
                   <View
                     style={{
                       width: 8,
@@ -135,13 +133,8 @@ export default function WheelScreen(): JSX.Element {
                       backgroundColor: DOTS[i % DOTS.length],
                     }}
                   />
-                  <Text
-                    className="text-sorteo-text"
-                    style={{ fontFamily: font.bodySemibold, fontSize: 12 }}
-                  >
-                    {name}
-                  </Text>
-                </View>
+                  <Chip.Label>{name}</Chip.Label>
+                </Chip>
               ))}
             </View>
           ) : (

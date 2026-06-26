@@ -1,9 +1,9 @@
 import { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import { LinearGradient } from "expo-linear-gradient";
-import { BottomSheet } from "heroui-native";
+import { BottomSheet, Input } from "heroui-native";
 import { Plus, X } from "lucide-react-native";
 import { type JSX, useState } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import { PillButton } from "@/components/ui";
 import { c, font } from "@/lib/theme";
@@ -16,6 +16,7 @@ type Props = {
   onAdd: (name: string) => boolean;
   onRemoveAt: (index: number) => void;
   onClear: () => void;
+  subtitle?: string;
 };
 
 // Editor de participantes en una hoja inferior (HeroUI BottomSheet como contenedor).
@@ -28,6 +29,7 @@ export function ParticipantsSheet({
   onAdd,
   onRemoveAt,
   onClear,
+  subtitle,
 }: Props): JSX.Element {
   const [name, setName] = useState("");
   const canAdd = name.trim().length > 0;
@@ -61,31 +63,19 @@ export function ParticipantsSheet({
                 Participantes
               </BottomSheet.Title>
               <Text style={{ fontFamily: font.body, fontSize: 13, color: c.textMuted }}>
-                {participants.length} en la ruleta · mínimo 2 para girar
+                {subtitle ?? `${participants.length} en la ruleta · mínimo 2 para girar`}
               </Text>
             </View>
 
             <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
-              <TextInput
+              <Input
                 value={name}
                 onChangeText={setName}
                 onSubmitEditing={submit}
                 placeholder="Añadir nombre…"
-                placeholderTextColor={c.textDim}
                 returnKeyType="done"
                 autoCapitalize="words"
-                style={{
-                  flex: 1,
-                  height: 50,
-                  borderRadius: 14,
-                  borderWidth: 1,
-                  borderColor: c.border,
-                  backgroundColor: c.surface,
-                  paddingHorizontal: 16,
-                  color: c.text,
-                  fontFamily: font.body,
-                  fontSize: 15,
-                }}
+                className="h-[50px] flex-1"
               />
               <Pressable onPress={submit} disabled={!canAdd} style={{ opacity: canAdd ? 1 : 0.5 }}>
                 <LinearGradient

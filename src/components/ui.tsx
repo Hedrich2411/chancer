@@ -1,7 +1,8 @@
 import { LinearGradient } from "expo-linear-gradient";
+import { Button } from "heroui-native";
 import type { LucideIcon } from "lucide-react-native";
 import type { JSX } from "react";
-import { Pressable, type StyleProp, Text, View, type ViewStyle } from "react-native";
+import { Pressable, type StyleProp, Text, type ViewStyle } from "react-native";
 import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
 
 import { c, font } from "@/lib/theme";
@@ -86,70 +87,51 @@ export function PillButton({
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 }): JSX.Element {
-  const textColor =
-    variant === "primary"
-      ? "#FFFFFF"
-      : variant === "gold"
-        ? "#3A2A0E"
-        : danger
-          ? c.coral
-          : variant === "ghost"
-            ? c.primary
-            : c.text;
-
-  const base = {
-    height: 52,
-    borderRadius: 999,
-    flexDirection: "row" as const,
-    alignItems: "center" as const,
-    justifyContent: "center" as const,
-    gap: 8,
-    paddingHorizontal: 18,
-  };
-
-  const content = (
-    <>
-      {Icon ? <Icon size={18} color={textColor} /> : null}
-      <Text style={{ fontFamily: font.displayBold, fontSize: 16, color: textColor }}>{label}</Text>
-    </>
-  );
-
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      style={[{ opacity: disabled ? 0.5 : 1 }, style]}
-    >
-      {variant === "primary" || variant === "gold" ? (
+  // Gradiente (primary/gold): custom — HeroUI no hace degradados.
+  if (variant === "primary" || variant === "gold") {
+    const textColor = variant === "gold" ? "#3A2A0E" : "#FFFFFF";
+    return (
+      <Pressable onPress={onPress} disabled={disabled} style={[{ opacity: disabled ? 0.5 : 1 }, style]}>
         <LinearGradient
           colors={PILL_GRADIENT[variant]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0.6 }}
-          style={[
-            base,
-            {
-              shadowColor: variant === "gold" ? c.gold : c.primary,
-              shadowOpacity: 0.4,
-              shadowRadius: 16,
-              shadowOffset: { width: 0, height: 8 },
-              elevation: 8,
-            },
-          ]}
+          style={{
+            height: 52,
+            borderRadius: 999,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 8,
+            paddingHorizontal: 18,
+            shadowColor: variant === "gold" ? c.gold : c.primary,
+            shadowOpacity: 0.4,
+            shadowRadius: 16,
+            shadowOffset: { width: 0, height: 8 },
+            elevation: 8,
+          }}
         >
-          {content}
+          {Icon ? <Icon size={18} color={textColor} /> : null}
+          <Text style={{ fontFamily: font.displayBold, fontSize: 16, color: textColor }}>{label}</Text>
         </LinearGradient>
-      ) : (
-        <View
-          style={[
-            base,
-            variant === "secondary"
-              ? { backgroundColor: c.surface2, borderWidth: 1, borderColor: c.border }
-              : { backgroundColor: "transparent" },
-          ]}
-        >
-          {content}
-        </View>
-      )}
-    </Pressable>
+      </Pressable>
+    );
+  }
+
+  // secondary / ghost / danger → HeroUI Button (tematizado a la paleta sorteo).
+  const heroVariant = danger ? "danger-soft" : variant === "ghost" ? "ghost" : "secondary";
+  const iconColor = danger ? c.coral : variant === "ghost" ? c.primary : c.text;
+  return (
+    <Button
+      variant={heroVariant}
+      size="lg"
+      onPress={onPress}
+      isDisabled={disabled}
+      className="h-[52px] rounded-full"
+      style={style}
+    >
+      {Icon ? <Icon size={18} color={iconColor} /> : null}
+      <Button.Label style={{ fontFamily: font.displayBold, fontSize: 16 }}>{label}</Button.Label>
+    </Button>
   );
 }

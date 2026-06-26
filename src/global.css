@@ -25,4 +25,83 @@
   --color-sorteo-text: #f6f4ff;
   --color-sorteo-text-dim: #6e6896;
   --color-sorteo-text-muted: #a39ec9;
+
+  /* HeroUI usa estas vars de fuente en sus componentes → que usen Inter/Sora del proyecto. */
+  --font-normal: "Inter_500Medium";
+  --font-medium: "Inter_600SemiBold";
+  --font-semibold: "Sora_700Bold";
+}
+
+/* Tematiza HeroUI Native con la paleta sorteo. light = dark porque la app es
+   dark-only: así Switch/Chip/Input/Button/Dialog/BottomSheet salen on-brand
+   sin importar el tema del sistema. (Override de los CSS vars del default theme.) */
+@layer theme {
+  @variant light {
+    --background: #0e0b1e;
+    --foreground: #f6f4ff;
+    --surface: #1c1740;
+    --surface-foreground: #f6f4ff;
+    --surface-secondary: #262052;
+    --surface-secondary-foreground: #f6f4ff;
+    --surface-tertiary: #262052;
+    --surface-tertiary-foreground: #f6f4ff;
+    --overlay: #161232;
+    --overlay-foreground: #f6f4ff;
+    --backdrop: rgba(0, 0, 0, 0.6);
+    --muted: #a39ec9;
+    --default: #262052;
+    --default-foreground: #f6f4ff;
+    --accent: #7c6cff;
+    --accent-foreground: #ffffff;
+    --field-background: #1c1740;
+    --field-foreground: #f6f4ff;
+    --field-placeholder: #6e6896;
+    --field-border: #332c63;
+    --danger: #ff6b7a;
+    --danger-foreground: #1a0c10;
+    --success: #2fe0c6;
+    --success-foreground: #0e0b1e;
+    --warning: #ffcb57;
+    --warning-foreground: #1a0c10;
+    --border: #332c63;
+    --separator: #332c63;
+    --focus: #7c6cff;
+    --link: #7c6cff;
+    --segment: #1c1740;
+    --segment-foreground: #f6f4ff;
+  }
+  @variant dark {
+    --background: #0e0b1e;
+    --foreground: #f6f4ff;
+    --surface: #1c1740;
+    --surface-foreground: #f6f4ff;
+    --surface-secondary: #262052;
+    --surface-secondary-foreground: #f6f4ff;
+    --surface-tertiary: #262052;
+    --surface-tertiary-foreground: #f6f4ff;
+    --overlay: #161232;
+    --overlay-foreground: #f6f4ff;
+    --backdrop: rgba(0, 0, 0, 0.6);
+    --muted: #a39ec9;
+    --default: #262052;
+    --default-foreground: #f6f4ff;
+    --accent: #7c6cff;
+    --accent-foreground: #ffffff;
+    --field-background: #1c1740;
+    --field-foreground: #f6f4ff;
+    --field-placeholder: #6e6896;
+    --field-border: #332c63;
+    --danger: #ff6b7a;
+    --danger-foreground: #1a0c10;
+    --success: #2fe0c6;
+    --success-foreground: #0e0b1e;
+    --warning: #ffcb57;
+    --warning-foreground: #1a0c10;
+    --border: #332c63;
+    --separator: #332c63;
+    --focus: #7c6cff;
+    --link: #7c6cff;
+    --segment: #1c1740;
+    --segment-foreground: #f6f4ff;
+  }
 }

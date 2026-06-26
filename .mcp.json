@@ -1,11 +1,20 @@
 {
   "mcpServers": {
-    "heroui-pro": {
+    "heroui-native-pro": {
       "type": "http",
-      "url": "https://mcp.heroui.pro/mcp",
+      "url": "https://native-mcp.heroui.pro/mcp",
       "headers": {
         "x-heroui-personal-token": "a3c91b5c-4777-4f9e-89b3-f35ccbb85b61"
       }
+    },
+    "pencil": {
+      "type": "stdio",
+      "command": "/Applications/Pencil.app/Contents/Resources/app.asar.unpacked/out/mcp-server-darwin-arm64",
+      "args": [
+        "--app",
+        "desktop"
+      ],
+      "env": {}
     }
   }
 }

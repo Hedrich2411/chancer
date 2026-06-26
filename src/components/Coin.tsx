@@ -18,57 +18,71 @@ import { font } from "@/lib/theme";
 
 const FACE = "#3D2A05";
 
-// Moneda dorada que gira (squash vertical + parpadeo de cara) y aterriza en `side`.
+// Moneda dorada: al lanzar sale disparada en un arco (toss) girando (squash) y aterriza
+// en `side`. La cara parpadea solo mientras gira; asentada muestra la cara real.
 export function Coin({
   side,
   flipping,
   size = 170,
+  durationMs = 1050,
 }: {
   side: CoinSide;
   flipping: boolean;
   size?: number;
+  durationMs?: number;
 }): JSX.Element {
-  // Cara que parpadea solo mientras gira; asentado muestra la cara real (derivada).
   const [flickerFace, setFlickerFace] = useState<CoinSide>(side);
   const face = flipping ? flickerFace : side;
   const scaleY = useSharedValue(1);
-  const translateY = useSharedValue(0);
+  const lift = useSharedValue(0);
+  const tiltZ = useSharedValue(0);
 
   useEffect(() => {
     if (flipping) {
+      const up = Math.round(durationMs * 0.42);
+      const down = durationMs - up;
+      // Un solo arco: sube alto y vuelve. Da la sensación de moneda lanzada al aire.
+      lift.value = withSequence(
+        withTiming(-size * 0.55, { duration: up, easing: Easing.out(Easing.quad) }),
+        withTiming(0, { duration: down, easing: Easing.in(Easing.quad) })
+      );
+      // Squash vertical rápido = giro de la moneda (la cara cambia cuando está "de canto").
       scaleY.value = withRepeat(
         withSequence(
-          withTiming(0.12, { duration: 130, easing: Easing.in(Easing.quad) }),
-          withTiming(1, { duration: 130, easing: Easing.out(Easing.quad) })
+          withTiming(0.1, { duration: 110, easing: Easing.in(Easing.quad) }),
+          withTiming(1, { duration: 110, easing: Easing.out(Easing.quad) })
         ),
         -1,
         false
       );
-      translateY.value = withRepeat(
-        withSequence(
-          withTiming(-26, { duration: 130, easing: Easing.out(Easing.quad) }),
-          withTiming(0, { duration: 130, easing: Easing.in(Easing.quad) })
-        ),
+      tiltZ.value = withRepeat(
+        withSequence(withTiming(-7, { duration: 150 }), withTiming(7, { duration: 150 })),
         -1,
-        false
+        true
       );
     } else {
       cancelAnimation(scaleY);
-      cancelAnimation(translateY);
+      cancelAnimation(lift);
+      cancelAnimation(tiltZ);
+      lift.value = withSpring(0, { damping: 8, stiffness: 150 });
       scaleY.value = withSpring(1, { damping: 7, stiffness: 150 });
-      translateY.value = withSpring(0, { damping: 8 });
+      tiltZ.value = withSpring(0, { damping: 8 });
     }
-  }, [flipping, scaleY, translateY]);
+  }, [flipping, durationMs, size, scaleY, lift, tiltZ]);
 
   // Parpadeo entre caras mientras gira (setState async, no en el cuerpo del effect).
   useEffect(() => {
     if (!flipping) return;
-    const id = setInterval(() => setFlickerFace((f) => (f === "cruz" ? "sello" : "cruz")), 120);
+    const id = setInterval(() => setFlickerFace((f) => (f === "cruz" ? "sello" : "cruz")), 110);
     return () => clearInterval(id);
   }, [flipping]);
 
   const style = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.value }, { scaleY: scaleY.value }],
+    transform: [
+      { translateY: lift.value },
+      { rotate: `${tiltZ.value}deg` },
+      { scaleY: scaleY.value },
+    ],
   }));
 
   const ring = (scale: number, color: string, w: number) => (

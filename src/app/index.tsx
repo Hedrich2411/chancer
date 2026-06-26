@@ -7,11 +7,8 @@ import {
   Dice5,
   Dices,
   Disc3,
-  Hourglass,
-  Settings,
   Smartphone,
   Sparkles,
-  UserRound,
   Users,
   type LucideIcon,
 } from "lucide-react-native";
@@ -91,10 +88,9 @@ function MenuCard({
   );
 }
 
-const MORE: { Icon: LucideIcon; color: string; label: string; href?: Href }[] = [
+const MORE: { Icon: LucideIcon; color: string; label: string; href: Href }[] = [
   { Icon: Coins, color: c.gold, label: "Monedas", href: "/coin" },
   { Icon: Club, color: c.teal, label: "Cartas", href: "/cards" },
-  { Icon: UserRound, color: c.coral, label: "Nombres" },
 ];
 
 export default function MenuScreen(): JSX.Element {
@@ -143,7 +139,6 @@ export default function MenuScreen(): JSX.Element {
               </Text>
             </View>
           </View>
-          <CircleButton Icon={Settings} color={c.textMuted} onPress={go("/settings")} />
         </View>
 
         {/* Hero */}
@@ -194,29 +189,15 @@ export default function MenuScreen(): JSX.Element {
 
         {/* Más sorteos */}
         <View className="gap-3">
-          <View className="flex-row items-center justify-between px-0.5">
-            <Text
-              className="text-sorteo-text"
-              style={{ fontFamily: font.displayBold, fontSize: 17 }}
-            >
-              Más sorteos
-            </Text>
-            <View
-              className="flex-row items-center gap-1 rounded-full border border-sorteo-border bg-sorteo-surface2/40"
-              style={{ paddingVertical: 4, paddingLeft: 8, paddingRight: 10 }}
-            >
-              <Hourglass size={12} color={c.gold} />
-              <Text
-                className="text-sorteo-text-muted"
-                style={{ fontFamily: font.bodySemibold, fontSize: 11 }}
-              >
-                Pronto
-              </Text>
-            </View>
-          </View>
+          <Text
+            className="text-sorteo-text px-0.5"
+            style={{ fontFamily: font.displayBold, fontSize: 17 }}
+          >
+            Más sorteos
+          </Text>
           <View className="flex-row gap-3">
-            {MORE.map(({ Icon, color, label, href }) => {
-              const card = (
+            {MORE.map(({ Icon, color, label, href }) => (
+              <Pressable key={label} className="flex-1" onPress={go(href)}>
                 <View className="gap-2.5 rounded-[18px] border border-sorteo-border bg-sorteo-surface p-3.5">
                   <View className="h-[38px] w-[38px] items-center justify-center rounded-xl bg-sorteo-surface2">
                     <Icon size={19} color={color} />
@@ -228,23 +209,14 @@ export default function MenuScreen(): JSX.Element {
                     {label}
                   </Text>
                   <Text
-                    className={href ? "text-sorteo-primary" : "text-sorteo-text-dim"}
-                    style={{ fontFamily: href ? font.bodySemibold : font.body, fontSize: 11 }}
+                    className="text-sorteo-primary"
+                    style={{ fontFamily: font.bodySemibold, fontSize: 11 }}
                   >
-                    {href ? "Jugar" : "Pronto"}
+                    Jugar
                   </Text>
                 </View>
-              );
-              return href ? (
-                <Pressable key={label} className="flex-1" onPress={go(href)}>
-                  {card}
-                </Pressable>
-              ) : (
-                <View key={label} className="flex-1">
-                  {card}
-                </View>
-              );
-            })}
+              </Pressable>
+            ))}
           </View>
         </View>
       </ScrollView>

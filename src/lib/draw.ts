@@ -7,7 +7,7 @@ export const rollDie = (sides = 6): number => 1 + Math.floor(Math.random() * sid
 // Ganador de la ruleta: índice 0..count-1. La lógica decide; la animación solo presenta.
 export const pickWinner = (count: number): number => Math.floor(Math.random() * count);
 
-// Lanzamiento de moneda: cara/sello al azar. La lógica decide; la animación presenta.
+// Lanzamiento de moneda: cruz/sello al azar. La lógica decide; la animación presenta.
 export const flipCoin = (): "cruz" | "sello" => (Math.random() < 0.5 ? "cruz" : "sello");
 
 // Clasifica una tirada para la celebración: "max" = todas en la cara máxima (p.ej. todo 6),
